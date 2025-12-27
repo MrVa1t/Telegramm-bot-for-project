@@ -1,0 +1,115 @@
+import random
+from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
+from telegram.ext import Application, CommandHandler, CallbackQueryHandler, ContextTypes
+
+BOT_TOKEN = "Your token" 
+
+FACTS = [
+    "🌳 Деревья общаются через грибковую сеть - 'Вудвайд веб'",
+    "🦋 Бабочки пробуют вкус ногами - на лапках есть рецепторы!",
+    "🐝 Одна пчела за жизнь производит всего 1/12 чайной ложки меда!",
+    "🌊 Океаны производят более 50% кислорода планеты!",
+    "🍄 Грибы - не растения, а отдельное царство организмов",
+    "🧊 Антарктида — самый сухой континент.Хотя там очень холодно, внутренняя часть Антарктиды получила бы звание пустыни — осадки практически не выпадают.",
+    "🌋 На Земле есть «живые камни».Существуют растения Lithops, которые выглядят как камешки и полностью сливаются с грунтом, чтобы их не ели животные."
+
+]
+
+PROBLEMS = [
+    "📊 Пищевые отходы: 1/3 еды выбрасывается ежегодно",
+    "🚰 Пластик в океане: 8-12 млн тонн ежегодно",
+    "💡 Энергопотребление: Неэффективное использование ресурсов",
+    "🔥 Изменение климата: Таяние ледников, повышение температуры, засухи, наводнения — всё это последствия выбросов парниковых газов.",
+    "🌳 Леса исчезают из-за сельского хозяйства, добычи полезных ископаемых, пожаров. Это снижает количество кислорода и разрушает экосистемы.",
+    "🐾 Множество видов животных и растений вымирают из-за разрушения их среды обитания, охоты и изменения климата.",
+    "🔊 Города создают слишком много шума и света, что вредно для животных и влияет на здоровье людей.",
+
+]
+
+SOLUTIONS = [
+    "✅ Список покупок + правильное хранение продуктов",
+    "✅ Многоразовые бутылки + отказ от пластиковых соломинок",
+    "✅ LED-лампочки + выключение техники из розетки",
+    "✅ Сокращение выбросов CO₂ (меньше угля, нефти, газа).Развитие возобновляемых источников энергии.",
+    "✅ Массовые программы по посадке деревьев.Сокращение использования бумаги и дерева.",
+    "✅ Создание заповедников и охраняемых территорий.Запрет охоты на исчезающие виды.Восстановление природных территорий.",
+    "✅ Ограничение шумных производств.Использование защитных экранов и тихой техники."
+]
+
+LIFEHACKS = [
+    "🌱 Старую зубную щетку - для чистки труднодоступных мест!",
+    "♻ Стеклянные банки - в контейнеры для хранения!",
+    "🚲 Ходить пешком или на велосипеде для коротких поездок!",
+    "🛍 Многоразовая сумка вместо пластиковых пакетов!",
+    "💡 Экономь электричество.Выключай свет при выходе из комнаты",
+    "🐦 Кормушки и поилки для птиц.Летом — поилки, зимой — корм. Это помогает птицам выживать в трудное время.",
+    "🥕 Не выбрасывай еду.Планируй покупки.Храни продукты правильно"
+]
+
+async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    keyboard = [
+        [InlineKeyboardButton("🌍 Факт", callback_data="fact"),
+         InlineKeyboardButton("🚨 Проблема", callback_data="problem")],
+        [InlineKeyboardButton("💡 Лайфхак", callback_data="lifehack"),
+         InlineKeyboardButton("📅 Дневной совет", callback_data="daily")]
+    ]
+
+    text = """
+🌍 Я Эко-Бот! 🌱
+
+Узнавай интересные факты о природе и способы решения экологических проблем.
+
+Команды:
+/fact - Экологический факт
+/problem - Проблема и решения  
+/lifehack - Полезный совет
+/daily - Ежедневная подборка
+    """
+
+    await update.message.reply_text(text, reply_markup=InlineKeyboardMarkup(keyboard))
+
+async def eco_fact(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    fact = random.choice(FACTS)
+    await update.message.reply_text(f"🌿 Факт:\n\n{fact}")
+async def eco_problem(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    idx = random.randint(0, len(PROBLEMS) - 1)
+    text = f"{PROBLEMS[idx]}\n\n💡 Решение:\n{SOLUTIONS[idx]}"
+    await update.message.reply_text(text)
+async def eco_lifehack(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    lifehack = random.choice(LIFEHACKS)
+    await update.message.reply_text(f"💡 Совет:\n\n{lifehack}")
+async def daily_tip(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    fact = random.choice(FACTS)
+    lifehack = random.choice(LIFEHACKS)
+    text = f"📅 Ежедневная подборка:\n\n🌿 Факт: {fact}\n\n💡 Совет: {lifehack}"
+    await update.message.reply_text(text)
+async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    query = update.callback_query
+    await query.answer()
+    if query.data == "fact":
+        fact = random.choice(FACTS)
+        await context.bot.send_message(chat_id=query.message.chat_id, text=f"🌿 Факт:\n\n{fact}")
+    elif query.data == "problem":
+        idx = random.randint(0, len(PROBLEMS) - 1)
+        text = f"{PROBLEMS[idx]}\n\n💡 Решение:\n{SOLUTIONS[idx]}"
+        await context.bot.send_message(chat_id=query.message.chat_id, text=text)
+    elif query.data == "lifehack":
+        lifehack = random.choice(LIFEHACKS)
+        await context.bot.send_message(chat_id=query.message.chat_id, text=f"💡 Совет:\n\n{lifehack}")
+    elif query.data == "daily":
+        fact = random.choice(FACTS)
+        lifehack = random.choice(LIFEHACKS)
+        text = f"📅 Ежедневная подборка:\n\n🌿 Факт: {fact}\n\n💡 Совет: {lifehack}"
+        await context.bot.send_message(chat_id=query.message.chat_id, text=text)
+def main():
+    app = Application.builder().token(BOT_TOKEN).build()
+    app.add_handler(CommandHandler("start", start))
+    app.add_handler(CommandHandler("fact", eco_fact))
+    app.add_handler(CommandHandler("problem", eco_problem))
+    app.add_handler(CommandHandler("lifehack", eco_lifehack))
+    app.add_handler(CommandHandler("daily", daily_tip))
+    app.add_handler(CallbackQueryHandler(button_handler))
+    print("🤖 Бот запущен!")
+    app.run_polling()
+if __name__ == '__main__':
+    main()
